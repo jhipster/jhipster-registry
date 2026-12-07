@@ -76,7 +76,7 @@
     "packaging": "jar"
   },
   "dependencies": {
-    "@angular/common": "14.2.0",
+    "@angular/common": "20.3.34",
     "@angular/compiler": "14.2.0",
     "@angular/core": "14.2.0",
     "@angular/forms": "14.2.0",
