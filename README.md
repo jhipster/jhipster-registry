@@ -1,8 +1,8 @@
 # JHipsterRegistry
 
-This application was generated using JHipster 9.4.0, you can find documentation and help at [https://www.jhipster.tech/documentation-archive/v9.4.0](https://www.jhipster.tech/documentation-archive/v9.4.0).
+This application was generated using JHipster 9.5.0, you can find documentation and help at [https://www.jhipster.tech/documentation-archive/v9.5.0](https://www.jhipster.tech/documentation-archive/v9.5.0).
 
-This application is configured for Service Discovery and Configuration with the JHipster-Registry. On launch, it will refuse to start if it is not able to connect to the JHipster-Registry at [http://localhost:8761](http://localhost:8761). For more information, read our documentation on [JHipster Registry](https://www.jhipster.tech/documentation-archive/v9.4.0/jhipster-registry/).
+This application is configured for Service Discovery and Configuration with the JHipster-Registry. On launch, it will refuse to start if it is not able to connect to the JHipster-Registry at [http://localhost:8761](http://localhost:8761). For more information, read our documentation on [JHipster Registry](https://www.jhipster.tech/documentation-archive/v9.5.0/jhipster-registry/).
 
 ## Project Structure
 
@@ -112,6 +112,16 @@ update src/main/webapp/app/app.config.ts
 
 ### Packaging as jar
 
+To try the production build of the JHipsterRegistry application locally, run:
+
+```bash
+./npmw run try-it
+```
+
+It cleans the build, builds the production jar (`npm run java:jar:prod`) and runs it with the `prod` and `secret-samples` profiles: `java -jar target/*.jar --spring.profiles.include=secret-samples`.
+The `secret-samples` profile, in `src/main/resources/config/application-secret-samples.yml`, holds sample passwords and secrets, for development and tests only.
+To run the application in production, do not activate it: provide your own passwords and secrets to the `prod` profile instead, for example with environment variables.
+
 To build the final jar and optimize the JHipsterRegistry application for production, run:
 
 ```bash
@@ -122,7 +132,7 @@ This will concatenate and minify the client CSS and JavaScript files. It will al
 To ensure everything worked, run:
 
 ```bash
-java -jar target/*.jar
+java -jar target/*.jar --spring.profiles.include=secret-samples
 ```
 
 Then navigate to [http://localhost:8761](http://localhost:8761) in your browser.
@@ -177,23 +187,22 @@ Note: we have turned off forced authentication redirect for UI in [src/main/dock
 
 You can run a Sonar analysis with using the [sonar-scanner](https://docs.sonarqube.org/display/SCAN/Analyzing+with+SonarQube+Scanner) or by using the maven plugin.
 
+The scanner needs a token. Log in at http://localhost:9001 as `admin`/`admin`, create a global analysis token under **My Account > Security**, and export it:
+
+```bash
+export SONAR_TOKEN=<your-token>
+```
+
 Then, run a Sonar analysis:
 
 ```bash
-./mvnw -Pprod clean verify sonar:sonar -Dsonar.login=admin -Dsonar.password=admin
+./mvnw -Pprod clean verify sonar:sonar
 ```
 
 If you need to re-run the Sonar phase, please be sure to specify at least the `initialize` phase since Sonar properties are loaded from the sonar-project.properties file.
 
 ```bash
-./mvnw initialize sonar:sonar -Dsonar.login=admin -Dsonar.password=admin
-```
-
-Additionally, Instead of passing `sonar.password` and `sonar.login` as CLI arguments, these parameters can be configured from [sonar-project.properties](sonar-project.properties) as shown below:
-
-```bash
-sonar.login=admin
-sonar.password=admin
+./mvnw initialize sonar:sonar
 ```
 
 For more information, refer to the [Code quality page][].
@@ -228,7 +237,7 @@ You can also fully dockerize your application and all the services that it depen
 To achieve this, first build a Docker image of your app by running:
 
 ```bash
-npm run java:docker
+./npmw run java:docker
 ```
 
 Or build an arm64 Docker image when using an arm64 processor OS, i.e., Apple Silicon chips (M*), running:
@@ -243,25 +252,25 @@ Then run:
 docker compose -f src/main/docker/app.yml up -d
 ```
 
-For more information refer to [Docker and Docker-Compose](https://www.jhipster.tech/documentation-archive/v9.4.0/docker-compose/), this page also contains information on the Docker Compose sub-generator (`jhipster docker-compose`), which is able to generate Docker configurations for one or several JHipster applications.
+For more information refer to [Docker and Docker-Compose](https://www.jhipster.tech/documentation-archive/v9.5.0/docker-compose/), this page also contains information on the Docker Compose sub-generator (`jhipster docker-compose`), which is able to generate Docker configurations for one or several JHipster applications.
 
 ## Continuous Integration (optional)
 
-To configure CI for your project, run the ci-cd sub-generator (`jhipster ci-cd`), this will let you generate configuration files for a number of Continuous Integration systems. Consult the [Setting up Continuous Integration](https://www.jhipster.tech/documentation-archive/v9.4.0/setting-up-ci/) page for more information.
+To configure CI for your project, run the ci-cd sub-generator (`jhipster ci-cd`), this will let you generate configuration files for a number of Continuous Integration systems. Consult the [Setting up Continuous Integration](https://www.jhipster.tech/documentation-archive/v9.5.0/setting-up-ci/) page for more information.
 
 ## References
 
 - [JHipster Homepage and latest documentation](https://www.jhipster.tech/)
-- [JHipster 9.4.0 archive](https://www.jhipster.tech/documentation-archive/v9.4.0)
-- [Using JHipster in development](https://www.jhipster.tech/documentation-archive/v9.4.0/development/)
-- [Using Docker and Docker-Compose](https://www.jhipster.tech/documentation-archive/v9.4.0/docker-compose)
-- [Using JHipster in production](https://www.jhipster.tech/documentation-archive/v9.4.0/production/)
-- [Running tests page](https://www.jhipster.tech/documentation-archive/v9.4.0/running-tests/)
-- [Code quality page](https://www.jhipster.tech/documentation-archive/v9.4.0/code-quality/)
-- [Setting up Continuous Integration](https://www.jhipster.tech/documentation-archive/v9.4.0/setting-up-ci/)
+- [JHipster 9.5.0 archive](https://www.jhipster.tech/documentation-archive/v9.5.0)
+- [Using JHipster in development](https://www.jhipster.tech/documentation-archive/v9.5.0/development/)
+- [Using Docker and Docker-Compose](https://www.jhipster.tech/documentation-archive/v9.5.0/docker-compose)
+- [Using JHipster in production](https://www.jhipster.tech/documentation-archive/v9.5.0/production/)
+- [Running tests page](https://www.jhipster.tech/documentation-archive/v9.5.0/running-tests/)
+- [Code quality page](https://www.jhipster.tech/documentation-archive/v9.5.0/code-quality/)
+- [Setting up Continuous Integration](https://www.jhipster.tech/documentation-archive/v9.5.0/setting-up-ci/)
 - [Node.js](https://nodejs.org/)
 - [NPM](https://www.npmjs.com/)
-- [Service Discovery and Configuration with the JHipster-Registry](https://www.jhipster.tech/documentation-archive/v9.4.0/microservices-architecture/#jhipster-registry)
+- [Service Discovery and Configuration with the JHipster-Registry](https://www.jhipster.tech/documentation-archive/v9.5.0/microservices-architecture/#jhipster-registry)
 - [Jest](https://jestjs.io)
 - [Leaflet](https://leafletjs.com/)
 - [DefinitelyTyped](https://definitelytyped.org/)
