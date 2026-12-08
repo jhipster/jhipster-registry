@@ -17,7 +17,7 @@ Each item is something the generator's output does differently and the registry 
 - **The `zipkin` Maven profile uses `spring-boot-starter-zipkin`.**
 - **The `docker-compose` Maven profile is removed.** The registry needs no other service to start, and the profile makes it fail without a compose file.
 - **The Docker image is built for amd64 and arm64 and is named `jhipster-registry`.**
-- **`src/main/docker/jib/entrypoint.sh` is the JHipster 7 script with the generator's JVM options.** It only reads `JHIPSTER_REGISTRY_PASSWORD` from a file, since the registry has no database, and it keeps `-Djava.security.egd=file:/dev/./urandom`, which JHipster 9 dropped and which changes nothing on Java 21 and later. Take any JVM option the generator adds, like `-XX:-UseBASE64Intrinsics` in 9.5.0.
+- **`src/main/docker/jib/entrypoint.sh` is the JHipster 7 script with the generator's JVM options.** It only reads `JHIPSTER_REGISTRY_PASSWORD` from a file, since the registry has no database, and it keeps `-Djava.security.egd=file:/dev/./urandom`, which came with the JHipster 7.1.0 sync and which JHipster 9 no longer generates. Take any JVM option the generator adds, like `-XX:-UseBASE64Intrinsics` in 9.5.0.
 - **The mail and MapStruct dependencies are removed.** Nothing uses them.
 - **`EurekaResource.lastn` lists leases that share a timestamp together.**
 - **Spring Boot and Spring Cloud are on their latest patch releases**, which can be newer than the ones the generator writes. Take the newer of the two when merging.
