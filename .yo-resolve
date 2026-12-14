@@ -48,8 +48,12 @@ src/main/webapp/content/css/loading.css
 src/main/webapp/content/scss/_bootstrap-variables.scss
 src/main/webapp/content/scss/global.scss
 src/main/webapp/index.html
+src/main/webapp/swagger-ui/index.html
 src/test/java/tech/jhipster/registry/TechnicalStructureTest.java
+src/test/java/tech/jhipster/registry/security/jwt/AuthenticationIntegrationTest.java
+src/test/java/tech/jhipster/registry/security/jwt/TokenAuthenticationIT.java
 src/test/java/tech/jhipster/registry/web/filter/SpaWebFilterIT.java
+src/test/java/tech/jhipster/registry/web/rest/AccountResourceIT.java
 src/test/java/tech/jhipster/registry/web/rest/errors/ExceptionTranslatorIT.java
 
 # Files that JHipster generates and the registry does not use
