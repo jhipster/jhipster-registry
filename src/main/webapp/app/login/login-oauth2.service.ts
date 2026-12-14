@@ -13,20 +13,11 @@ export class LoginOAuth2Service {
   private readonly http = inject(HttpClient);
 
   login(): void {
-    let port = location.port ? `:${location.port}` : '';
-    if (port === ':4200') {
-      port = ':8761';
+    const authorizationUrl = new URL('oauth2/authorization/oidc', document.baseURI);
+    if (authorizationUrl.port === '4200') {
+      authorizationUrl.port = '8761';
     }
-    let contextPath = location.pathname;
-    if (contextPath.endsWith('accessdenied')) {
-      contextPath = contextPath.substring(0, contextPath.indexOf('accessdenied'));
-    }
-    if (!contextPath.endsWith('/')) {
-      contextPath = `${contextPath}/`;
-    }
-    // If you have configured multiple OIDC providers, then, you can update this URL to /login.
-    // It will show a Spring Security generated login page with links to configured OIDC providers.
-    location.href = `//${location.hostname}${port}${contextPath}oauth2/authorization/oidc`;
+    location.href = authorizationUrl.href;
   }
 
   logout(): Observable<Logout> {

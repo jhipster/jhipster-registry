@@ -12,11 +12,13 @@ async function signInWithKeycloak(page: Page): Promise<void> {
   await page.locator('#kc-login').click();
 }
 
-test('sends an anonymous visitor to Keycloak', async ({ page }) => {
-  await page.goto('/');
+for (const path of ['/', '/login', '/registry/config']) {
+  test(`sends an anonymous visitor from ${path} to Keycloak`, async ({ page }) => {
+    await page.goto(path);
 
-  await expect(page).toHaveURL(keycloakSignIn);
-});
+    await expect(page).toHaveURL(keycloakSignIn);
+  });
+}
 
 test('shows the dashboard after signing in with Keycloak', async ({ page, baseURL }) => {
   await signInWithKeycloak(page);
