@@ -101,6 +101,14 @@ docker compose -f src/main/docker/vault.yml run --rm --no-deps --user 0:0 \
 4. Start the server with `docker compose -f src/main/docker/vault.yml up -d`. Check `docker compose -f src/main/docker/vault.yml exec vault vault status`: `Initialized` should be `true`. Unseal it with the original keys and verify the registry reads its existing configuration. Skip the initialization steps below.
 5. If Vault reports that it is uninitialized or the configuration is missing, stop it and check the mounts. To roll back, restore the old image and configuration with the untouched backup, not a data directory modified by a newer Vault. Do not use `down -v` on the server project.
 
+#### Retrying an interrupted copy
+
+If step 3 fails after writing files, the empty-volume check will block a retry. Keep Vault stopped. **Only remove a destination that was empty before this attempt and has never been used by a running Vault.** If you cannot confirm that, stop and preserve the volume.
+
+1. Run `docker compose -f src/main/docker/vault.yml config` with the same project settings as the copy. Find the volume mounted at `/vault/file` and read its resolved `name` under `volumes.vault-data` (normally `jhipster-registry_vault-data`).
+2. Run `docker volume inspect <destination-name>` and verify the Compose project and `vault-data` labels. Check `docker ps -a --filter volume=<destination-name>` for attached containers. If any are listed, do not force removal.
+3. Remove only the confirmed incomplete destination with `docker volume rm <destination-name>`. Leave `vault-logs`, the original host directory and the backup untouched. Repeat step 3 of the migration to create and populate a fresh volume, then continue with step 4.
+
 ### Server Mode
 
 `JHipster Registry` also provides configuration to use the native file system as the persistent backend.
