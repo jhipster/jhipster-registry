@@ -23,7 +23,11 @@ class TokenAuthenticationIT {
 
     @Test
     void testLoginWithValidToken() throws Exception {
-        expectOk(createValidToken(jwtKey));
+        String token = createValidTokenForUser(jwtKey, "test");
+        mvc
+            .perform(MockMvcRequestBuilders.get("/api/authenticate").header(AUTHORIZATION, BEARER + token))
+            .andExpect(status().isOk())
+            .andExpect(content().string("test"));
     }
 
     @Test
@@ -39,12 +43,6 @@ class TokenAuthenticationIT {
     @Test
     void testReturnFalseWhenJWTisExpired() throws Exception {
         expectUnauthorized(createExpiredToken(jwtKey));
-    }
-
-    private void expectOk(String token) throws Exception {
-        mvc
-            .perform(MockMvcRequestBuilders.get("/api/authenticate").header(AUTHORIZATION, BEARER + token))
-            .andExpect(status().isNoContent());
     }
 
     private void expectUnauthorized(String token) throws Exception {

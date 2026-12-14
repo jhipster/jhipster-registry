@@ -1,6 +1,7 @@
 package tech.jhipster.registry.web.rest;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Set;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,6 +25,12 @@ public class AccountResource {
         String login = SecurityUtils.getCurrentUserLogin().orElseThrow(AccountResourceException::new);
         Set<String> authorities = SecurityUtils.getAuthorities();
         return new UserVM(login, authorities);
+    }
+
+    /** Registry 7.x clients expect the remote login or an empty body, not a status-only response. */
+    @GetMapping("/authenticate")
+    public String isAuthenticated(HttpServletRequest request) {
+        return request.getRemoteUser();
     }
 
     private static class UserVM {
