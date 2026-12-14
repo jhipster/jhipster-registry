@@ -41,6 +41,6 @@ Each item is something the generator's output does differently and the registry 
 - **Vault's compose file has a health check that accepts a sealed Vault**, and its server mode keeps data and logs in Docker volumes and lifts the limit on locked memory.
 - **The Control Center starts with the `eureka` profile.**
 - **`src/main/docker/app.yml` does not delay the start of the registry.**
-- **The npm Compose scripts use `app.yml`** instead of the generated `services.yml` and `jhipster-registry.yml`, which the registry does not ship.
+- **Explicit registry start and stop scripts use `app.yml`.** Default end-to-end preparation and teardown need no dependency containers. They must not start or stop the registry: the test JAR uses port 8761.
 - **The devcontainer uses `mcr.microsoft.com/devcontainers/java`.**
 - **The Heroku files follow the released version named in `app.json`**, not the code on `main`.
