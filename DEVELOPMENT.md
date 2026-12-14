@@ -53,6 +53,8 @@ Assistants that support Agent Plugins load the package from the `agent-plugin` d
 
 The end-to-end tests in `src/test/e2e` use [Playwright](https://playwright.dev/) and run against a registry that is already started. After `./npmw install`, install the browser once with `./npmw exec playwright install chromium`, which uses the Playwright version of this project.
 
+The Git and SSH setup scripts reset only their own marked directories under `target/`. If a previous version left an unmarked directory there, inspect it and move it aside before running setup. An explicit destination must be new or empty.
+
 To test the default JWT authentication, start the registry and run the tests. The encryption tests need an encryption key, so set `ENCRYPT_KEY` to any value:
 
 ```

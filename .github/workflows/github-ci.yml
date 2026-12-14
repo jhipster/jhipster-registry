@@ -48,6 +48,8 @@ jobs:
                   ./mvnw -ntp clean verify -P-webapp
             - name: Run frontend test
               run: npm run test
+            - name: Check end-to-end fixture setup
+              run: node --test src/test/e2e/support/fixture-directory.test.mjs
             - name: Package the application and build the Docker image
               run: ./mvnw -ntp verify -Pprod -DskipTests jib:dockerBuild
             - name: Install the Playwright browser
