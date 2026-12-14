@@ -125,6 +125,20 @@ test.describe('administration screens', () => {
     await expectDashboard(page);
   });
 
+  test('loads Swagger UI and its API definitions under a context path', async ({ page }) => {
+    // Simulate a reverse proxy that strips the deployment prefix before forwarding requests.
+    await page.route('**/nested/**', async route => {
+      const url = new URL(route.request().url());
+      url.pathname = url.pathname.slice('/nested'.length);
+      await route.fulfill({ response: await route.fetch({ url: url.href }) });
+    });
+
+    const docs = page.waitForResponse(response => new URL(response.url()).pathname.startsWith('/nested/v3/api-docs'));
+    await page.goto('/nested/swagger-ui/index.html');
+    expect((await docs).ok()).toBe(true);
+    await expect(page.locator('#swagger-ui .info .title')).toBeVisible();
+  });
+
   for (const [item, path, headingId, heading] of [
     ['Metrics', '/admin/metrics', 'metrics-page-heading', 'Application Metrics'],
     ['Health', '/admin/health', 'health-page-heading', 'Health Checks'],
