@@ -5,11 +5,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static tech.jhipster.registry.web.rest.errors.ExceptionTranslatorIT.TEST_USER_LOGIN;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -19,12 +18,10 @@ import tech.jhipster.registry.security.AuthoritiesConstants;
 /**
  * Integration tests {@link ExceptionTranslator} controller advice.
  */
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 @AutoConfigureMockMvc
-@WithMockUser(username = TEST_USER_LOGIN, authorities = AuthoritiesConstants.ADMIN)
 @IntegrationTest
 class ExceptionTranslatorIT {
-
-    static final String TEST_USER_LOGIN = "test";
 
     @Autowired
     private MockMvc mockMvc;
@@ -81,13 +78,31 @@ class ExceptionTranslatorIT {
     }
 
     @Test
+    void testBadRequestAlert() throws Exception {
+        mockMvc
+            .perform(get("/api/exception-translator-test/bad-request-alert"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("error.testkey"))
+            .andExpect(jsonPath("$.detail").doesNotExist());
+    }
+
+    @Test
+    void testBindingFailure() throws Exception {
+        mockMvc
+            .perform(get("/api/exception-translator-test/binding-failure").param("number", "abc"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.fieldErrors.[0].field").value("number"))
+            .andExpect(jsonPath("$.fieldErrors.[0].message").value("typeMismatch"));
+    }
+
+    @Test
     void testMethodNotSupported() throws Exception {
         mockMvc
             .perform(post("/api/exception-translator-test/access-denied"))
             .andExpect(status().isMethodNotAllowed())
             .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
             .andExpect(jsonPath("$.message").value("error.http.405"))
-            .andExpect(jsonPath("$.detail").value("Request method 'POST' not supported"));
+            .andExpect(jsonPath("$.detail").value("Request method 'POST' is not supported"));
     }
 
     @Test

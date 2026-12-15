@@ -1,0 +1,62 @@
+<div>
+  <h2>SSH Public Key</h2>
+  <p>This is the SSH public key stored in this server's <code>&#126;/.ssh/id_rsa.pub</code></p>
+  <p>This key should be used to grant access for this server to the Git repository which holds the Spring Cloud Configuration files.</p>
+  <h3>Your SSH public key</h3>
+  <pre class="code-block">{{ data() }}</pre>
+  <hr />
+  <div class="text-center pad">
+    <button type="button" class="btn btn-link" (click)="showMore.set(!showMore())">
+      @if (showMore()) {
+        <span><fa-icon icon="arrow-circle-down" />&nbsp;show more</span>
+      } @else {
+        <span><fa-icon icon="arrow-circle-up" />&nbsp;show less</span>
+      }
+    </button>
+  </div>
+  <div [ngbCollapse]="showMore()">
+    <h3><fa-icon icon="info-circle" /> Using SSH with Docker</h3>
+    <p>
+      Here are detailed instructions for the JHipster Registry Docker image, available at
+      <a href="https://hub.docker.com/r/jhipster/jhipster-registry/" target="_blank" rel="noopener noreferrer">jhipster/jhipster-registry</a
+      >. The image has no SSH tools, so you prepare the SSH settings on your machine and mount them.
+    </p>
+
+    <ul>
+      <li>
+        Create a directory for the SSH settings of the registry and generate a key pair in it:
+        <code>mkdir ssh &amp;&amp; ssh-keygen -t rsa -b 4096 -N '' -f ssh/id_rsa</code>
+      </li>
+      <li>
+        Add the public key in <code>ssh/id_rsa.pub</code> to the Git repository you want to access (on GitHub, as a deploy key of the
+        repository)
+      </li>
+      <li>
+        Add the host key of your Git server to the known hosts: <code>ssh-keyscan github.com &gt; ssh/known_hosts</code>. The registry
+        refuses to connect to a server that is not listed there.
+      </li>
+      <li>
+        The registry runs as user 1000 in the container. On Linux, give it the files and keep the private key to itself:
+        <code>sudo chown -R 1000:1000 ssh &amp;&amp; chmod 700 ssh &amp;&amp; chmod 600 ssh/id_rsa</code>
+      </li>
+      <li>
+        Mount the directory at <code>/home/ubuntu/.ssh</code> and point the config server to your repository, for example using Docker
+        Compose:
+      </li>
+    </ul>
+
+    <pre class="code-block">
+services:
+  jhipster-registry:
+    image: jhipster/jhipster-registry
+    volumes:
+      - ./ssh/:/home/ubuntu/.ssh/:ro
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_CLOUD_CONFIG_SERVER_COMPOSITE_0_TYPE=git
+      - SPRING_CLOUD_CONFIG_SERVER_COMPOSITE_0_URI=ssh://git&#64;github.com/your-organization/your-configuration.git
+    ports:
+      - 8761:8761</pre>
+    <p>Once the registry has started, this page shows the public key it uses, and the Cloud config page shows your configuration.</p>
+  </div>
+</div>
