@@ -1,10 +1,12 @@
 // Creates the Git repository that the registry serves its configuration from in the config backend tests.
 // Usage: node src/test/e2e/backends/create-config-repo.mjs [directory]
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const repo = resolve(process.argv[2] ?? 'target/e2e-config-repo');
+import { prepareFixtureDirectory } from '../support/fixture-directory.mjs';
+
+const repo = prepareFixtureDirectory('e2e-config-repo', process.argv[2]);
 const git = (...args) => execFileSync('git', ['-c', 'user.name=e2e', '-c', 'user.email=e2e@localhost', ...args], { cwd: repo });
 
 const configuration = source => `configserver:
@@ -22,8 +24,6 @@ e2e:
   source: ${source}
 `;
 
-rmSync(repo, { recursive: true, force: true });
-mkdirSync(repo, { recursive: true });
 git('init', '--quiet', '--initial-branch=main');
 
 writeFileSync(join(repo, 'application.yml'), configuration('git-main'));

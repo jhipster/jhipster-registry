@@ -3,7 +3,6 @@
   <head>
     <meta charset="UTF-8" />
     <title>JHipsterRegistry - Swagger UI</title>
-    <base href="/swagger-ui/" />
     <link rel="stylesheet" type="text/css" href="./swagger-ui.css" />
     <link rel="icon" type="image/png" href="./favicon-32x32.png" sizes="32x32" />
     <link rel="icon" type="image/png" href="./favicon-16x16.png" sizes="16x16" />
@@ -42,14 +41,14 @@
         };
       }
 
-      async function fetchUrls(serverBaseUri, axiosConfig, baseUrl) {
+      async function fetchUrls(axiosConfig, baseUrl) {
         let urls;
 
         if (!urls || urls.length === 0) {
           try {
-            const response = await axios.get('/management/jhiopenapigroups', axiosConfig);
+            const response = await axios.get('management/jhiopenapigroups', axiosConfig);
             if (Array.isArray(response.data)) {
-              urls = response.data.map(({ group, description }) => ({ name: description, url: `${serverBaseUri}${baseUrl}/${group}` }));
+              urls = response.data.map(({ group, description }) => ({ name: description, url: `${baseUrl}/${group}` }));
             }
           } catch (error) {
             console.error('Failed to fetch default API docs', error);
@@ -57,7 +56,7 @@
         }
         console.log(`Swagger urls`, urls);
 
-        return urls?.length ? urls : [{ name: 'default', url: `${serverBaseUri}${baseUrl}` }];
+        return urls?.length ? urls : [{ name: 'default', url: baseUrl }];
       }
 
       function sortUrls(urls) {
@@ -103,10 +102,10 @@
       }
 
       globalThis.onload = async function () {
-        const baseUrl = 'v3/api-docs';
-        const serverBaseUri = document.baseURI.replace('swagger-ui/', '');
+        const serverBaseUri = new URL('../', document.baseURI).href;
+        const baseUrl = new URL('v3/api-docs', serverBaseUri).href;
         const axiosConfig = createAxiosConfig(serverBaseUri);
-        const urls = await fetchUrls(serverBaseUri, axiosConfig, baseUrl);
+        const urls = await fetchUrls(axiosConfig, baseUrl);
         const sortedUrls = sortUrls(urls);
 
         initializeSwaggerUI(sortedUrls, baseUrl);

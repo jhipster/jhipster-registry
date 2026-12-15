@@ -6,6 +6,7 @@ Each item is something the generator's output does differently and the registry 
 
 - **Eureka answers 404 for unknown instances.** Both security configurations permit the error dispatch (`dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()`). Without it Spring Security turns every 404 from Eureka into a 403, and an application registers again only when its heartbeat gets a 404. `EurekaServerIT` tests it.
 - **HTTP Basic stays enabled** next to JWT and OAuth2. Applications register with Eureka and read their configuration with it.
+- **`GET /api/authenticate` stays in `AccountResource` for both profiles.** Registry 7.x clients expect HTTP 200 with the remote login or an empty body for anonymous requests where permitted. Only the JWT profile handles POST.
 - **`/eureka/**`, `/config/**` and `/api/**` need the administrator role**, apart from signing in and reading the account. So does `/management/prometheus`, which the generator makes public.
 - **The plain `jhipster.security.authentication.jwt.secret` property works when `base64-secret` is not set.** The default production configuration repository, `jhipster-registry-sample-config`, only sets `secret`. `SecurityJwtConfigurationTest` tests it.
 - **Authorities are read from tokens whether they are separated by commas or spaces**, so tokens of a release before 8.0.0 stay valid. Authentication factors (`FACTOR_*`) are left out of tokens and of `/api/account`. `SecurityConfigurationIT` tests both.
@@ -28,6 +29,7 @@ Each item is something the generator's output does differently and the registry 
 - **The dev server proxies `/config`** (`proxy.config.mjs`), which the Cloud config and Encryption screens call.
 - **The auth-expired interceptor only handles the first 401 of a signed-in user.**
 - **Asset URLs in `index.html`, `loading.css` and `navbar.scss` are relative to the base**, for deployments under a context path.
+- **OAuth2 sign-in resolves from the application base**, not the current Angular route. Swagger UI resolves its assets and API definitions relative to its own page.
 - **`SignInService` decides how to sign in from the active profiles.** The home page, the navbar and the sign-in page use it.
 - **The registry's screens live in `app/registry/`, and shared pieces in `app/shared/array/` and `app/shared/refresh/`.** `home/` and `layouts/navbar/` are generated files with the registry's content.
 - **There is no `entities/` folder and no entity menu.**
@@ -39,5 +41,6 @@ Each item is something the generator's output does differently and the registry 
 - **Vault's compose file has a health check that accepts a sealed Vault**, and its server mode keeps data and logs in Docker volumes and lifts the limit on locked memory.
 - **The Control Center starts with the `eureka` profile.**
 - **`src/main/docker/app.yml` does not delay the start of the registry.**
+- **Explicit registry start and stop scripts use `app.yml`.** Default end-to-end preparation and teardown need no dependency containers. They must not start or stop the registry: the test JAR uses port 8761.
 - **The devcontainer uses `mcr.microsoft.com/devcontainers/java`.**
 - **The Heroku files follow the released version named in `app.json`**, not the code on `main`.

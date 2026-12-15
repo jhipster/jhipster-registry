@@ -34,7 +34,7 @@ JHipster Registry 8 runs on Spring Boot 4 and keeps what 7.x had: Eureka, Spring
 - Tokens issued by 7.x stay valid, so people who are signed in to the registry stay signed in.
 - Eureka's own dashboard at `/registry` is gone. The registry's Instances, History, and Replicas screens show the same information.
 - The registry runs on Tomcat instead of Undertow, so `server.undertow.*` properties no longer do anything.
-- The Docker Compose files in `src/main/docker` use Keycloak 26 and Vault 2. Vault's server mode keeps its data in Docker volumes, see below.
+- The Docker Compose files in `src/main/docker` use Keycloak 26 and Vault 2. If you used Vault in server mode, [migrate its data](#migrating-vault-data-from-registry-7x) before starting the new container.
 - The Deploy to Heroku button still deploys 7.4.0.
 
 ## The registry password
@@ -80,6 +80,41 @@ docker compose -f src/main/docker/vault.yml up -d
 
 - After successful start, open `http://localhost:8761/` in a browser. You shall require entering a new password as provided in the above vault configuration.
 
+### Migrating Vault data from Registry 7.x
+
+Registry 7.x mounted `src/main/docker/vault-config/data` at `/vault/file`. The new Compose file mounts the named volume `vault-data` there instead. **Compose does not copy your old data. Do not initialize a new Vault.** Development mode uses in-memory storage and has nothing to migrate.
+
+1. Stop the old Vault before changing the Compose file. Back up the entire data directory, configuration and logs, and confirm you have the original unseal keys. Keep the old image and backup for rollback.
+2. Follow [HashiCorp's upgrade guide](https://developer.hashicorp.com/vault/docs/upgrade) for your Vault versions, including any intermediate upgrades. Rehearse on an isolated copy first. Moving files between mounts does not upgrade their format.
+3. Enable the [server mode](#server-mode) settings below, but do not start Vault yet. From the repository root, copy the stopped file backend into the empty volume. The example uses the original directory as a read-only source; adjust it if you upgraded a copy.
+
+```shell
+if docker compose -f src/main/docker/vault.yml config | grep -q 'source: vault-data'; then
+  docker compose -f src/main/docker/vault.yml run --rm --no-deps --user 0:0 \
+    --entrypoint sh -v "$PWD/src/main/docker/vault-config/data:/old:ro" vault -ec '
+      test -d /old/core || { echo "Vault data not found" >&2; exit 1; }
+      test -z "$(ls -A /vault/file)" || { echo "Vault volume is not empty" >&2; exit 1; }
+      cp -a /old/. /vault/file/
+      chown -R vault:vault /vault/file
+    '
+else
+  echo "vault-data is not mounted at /vault/file. Enable the server mode settings in vault.yml first." >&2
+fi
+```
+
+The first check matters: without the server mode settings, the copy goes into a temporary volume that `--rm` deletes, and the command still succeeds.
+
+4. Start the server with `docker compose -f src/main/docker/vault.yml up -d`. Check `docker compose -f src/main/docker/vault.yml exec vault vault status`: `Storage Type` should be `file`, and `Initialized` and `Sealed` should both be `true`. `Storage Type inmem` with `Sealed false` means Vault started in development mode, which also shows `Initialized true`: stop it and enable the server mode settings. Unseal it with the original keys. Before starting the registry, give it a token that exists in the migrated Vault and can read the secrets path: the default `jhipster-registry` is the development-mode root token, which a migrated Vault doesn't have. Set the `SPRING_CLOUD_CONFIG_SERVER_VAULT_TOKEN` environment variable for the registry process, as the CI workflow does (with Docker Compose, add it to the `environment` list of the `jhipster-registry` service in `src/main/docker/app.yml`; exporting it in your shell isn't enough), or set `vault.token` in `bootstrap.yml` (see [server mode](#server-mode)) and rebuild, since an image built earlier keeps the old token. Then verify the registry reads its existing configuration. Skip the initialization steps below.
+5. If Vault reports that it is uninitialized or the configuration is missing, stop it and check the mounts. To roll back, restore the old image and configuration with the untouched backup, not a data directory modified by a newer Vault. A rollback discards anything written to the new volume after unsealing, so note those changes before you roll back and apply them again afterwards. Do not use `down -v` on the server project.
+
+#### Retrying an interrupted copy
+
+If step 3 fails after writing files, the empty-volume check will block a retry. Keep Vault stopped. **Only remove a destination that was empty before this attempt and has never been used by a running Vault.** If you cannot confirm that, stop and preserve the volume.
+
+1. Run `docker compose -f src/main/docker/vault.yml config` with the same project settings as the copy. Find the volume mounted at `/vault/file` and read its resolved `name` under `volumes.vault-data` (normally `jhipster-registry_vault-data`).
+2. Run `docker volume inspect <destination-name>` and verify the Compose project and `vault-data` labels. Check `docker ps -a --filter volume=<destination-name>` for attached containers. If any are listed, do not force removal.
+3. Remove only the confirmed incomplete destination with `docker volume rm <destination-name>`. Leave `vault-logs`, the original host directory and the backup untouched. Repeat step 3 of the migration to create and populate a fresh volume, then continue with step 4.
+
 ### Server Mode
 
 `JHipster Registry` also provides configuration to use the native file system as the persistent backend.
@@ -101,7 +136,7 @@ volumes:
   vault-data:
 ```
 
-The data and the logs are kept in Docker volumes, because the Vault image does not run as root and cannot write to directories of the host.
+The data and the logs are kept in Docker volumes, because the Vault image does not run as root and cannot write to directories of the host. The remaining steps are for a **new** installation only. For an existing server, return to the [migration instructions](#migrating-vault-data-from-registry-7x).
 
 - Start vault server docker container:
 

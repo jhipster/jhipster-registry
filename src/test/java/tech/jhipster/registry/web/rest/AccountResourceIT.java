@@ -49,12 +49,12 @@ class AccountResourceIT {
     @Test
     @WithUnauthenticatedMockUser
     void testNonAuthenticatedUser() throws Exception {
-        restAccountMockMvc.perform(get("/api/authenticate")).andExpect(status().isUnauthorized());
+        restAccountMockMvc.perform(get("/api/authenticate")).andExpect(status().isOk()).andExpect(content().string(""));
     }
 
     @Test
     @WithMockUser(TEST_USER_LOGIN)
     void testAuthenticatedUser() throws Exception {
-        restAccountMockMvc.perform(get("/api/authenticate").with(request -> request)).andExpect(status().isNoContent());
+        restAccountMockMvc.perform(get("/api/authenticate")).andExpect(status().isOk()).andExpect(content().string(TEST_USER_LOGIN));
     }
 }

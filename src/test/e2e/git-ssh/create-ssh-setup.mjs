@@ -3,18 +3,19 @@
 // Usage: node src/test/e2e/git-ssh/create-ssh-setup.mjs [directory]
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 
-const root = resolve(process.argv[2] ?? 'target/e2e-git-ssh');
+import { prepareFixtureDirectory } from '../support/fixture-directory.mjs';
+
+const root = prepareFixtureDirectory('e2e-git-ssh', process.argv[2]);
 const client = join(root, 'client');
 const server = join(root, 'server');
 const work = join(root, 'work');
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: 'pipe' });
 const git = (...args) => run('git', ['-c', 'user.name=e2e', '-c', 'user.email=e2e@localhost', ...args], work);
 
-rmSync(root, { recursive: true, force: true });
 for (const directory of [client, server, work, join(root, 'repo')]) {
-  mkdirSync(directory, { recursive: true });
+  mkdirSync(directory);
 }
 
 // The registry shows ~/.ssh/id_rsa.pub on its SSH screen, so its key is an RSA key with that name

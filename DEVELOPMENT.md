@@ -53,6 +53,8 @@ Assistants that support Agent Plugins load the package from the `agent-plugin` d
 
 The end-to-end tests in `src/test/e2e` use [Playwright](https://playwright.dev/) and run against a registry that is already started. After `./npmw install`, install the browser once with `./npmw exec playwright install chromium`, which uses the Playwright version of this project.
 
+The Git and SSH setup scripts reset only their own marked directories under `target/`. If a previous version left an unmarked directory there, inspect it and move it aside before running setup. An explicit destination must be new or empty.
+
 To test the default JWT authentication, start the registry and run the tests. The encryption tests need an encryption key, so set `ENCRYPT_KEY` to any value:
 
 ```
@@ -79,11 +81,11 @@ docker compose -f src/test/e2e/peers/docker-compose.yml up --wait
 docker compose -f src/test/e2e/peers/docker-compose.yml down
 ```
 
-To test the Git and Vault configuration backends, create the Git repository the tests use, start Vault, and start the registry with both as its configuration sources. Then run the tests:
+To test the Git and Vault configuration backends, create the Git repository the tests use, start Vault, and start the registry with both as its configuration sources. Use the separate Compose project `jhipster-registry-vault-e2e` so the tests and their cleanup leave the regular Vault containers and volumes alone. Port 8200 must be free.
 
 ```
 ./npmw run e2e:backends:repo
-docker compose -f src/main/docker/vault.yml up --wait
+docker compose -p jhipster-registry-vault-e2e -f src/main/docker/vault.yml up --wait
 
 export SPRING_CLOUD_CONFIG_SERVER_COMPOSITE_0_TYPE=git
 export SPRING_CLOUD_CONFIG_SERVER_COMPOSITE_0_URI=file://$PWD/target/e2e-config-repo
@@ -95,6 +97,7 @@ export SPRING_CLOUD_CONFIG_SERVER_COMPOSITE_1_PROFILE_SEPARATOR=/
 ./mvnw
 
 ./npmw run e2e:backends
+docker compose -p jhipster-registry-vault-e2e -f src/main/docker/vault.yml down
 ```
 
 Both sources have to be set, because setting one of them through the environment replaces the whole list in `bootstrap.yml`. The tests commit to the repository in `target/e2e-config-repo` and write secrets to Vault.
@@ -102,15 +105,15 @@ Both sources have to be set, because setting one of them through the environment
 The same tests run against Vault in server mode, which the README describes. Start Vault with the extra compose file, then initialize and unseal it. That prints the root token, which the registry and the tests need:
 
 ```
-docker compose -f src/main/docker/vault.yml -f src/test/e2e/backends/vault-server.yml up --wait
+docker compose -p jhipster-registry-vault-e2e -f src/main/docker/vault.yml -f src/test/e2e/backends/vault-server.yml up --wait
 export SPRING_CLOUD_CONFIG_SERVER_VAULT_TOKEN=$(node src/test/e2e/backends/init-vault-server.mjs)
 export E2E_VAULT_TOKEN=$SPRING_CLOUD_CONFIG_SERVER_VAULT_TOKEN
 ```
 
-Vault keeps its data in a Docker volume that the extra compose file declares. To start over, stop Vault with both files and `-v`:
+Restart the registry with the environment above and rerun `./npmw run e2e:backends`. To start over, remove only the test project's containers and volumes:
 
 ```
-docker compose -f src/main/docker/vault.yml -f src/test/e2e/backends/vault-server.yml down -v
+docker compose -p jhipster-registry-vault-e2e -f src/main/docker/vault.yml -f src/test/e2e/backends/vault-server.yml down -v
 ```
 
 To test the default production configuration, start the registry with the `prod` profile and nothing else configured. It then reads its configuration from [jhipster-registry-sample-config](https://github.com/jhipster/jhipster-registry-sample-config) on GitHub:

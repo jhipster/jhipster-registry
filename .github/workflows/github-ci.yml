@@ -48,6 +48,8 @@ jobs:
                   ./mvnw -ntp clean verify -P-webapp
             - name: Run frontend test
               run: npm run test
+            - name: Check end-to-end fixture setup
+              run: node --test src/test/e2e/support/fixture-directory.test.mjs
             - name: Package the application and build the Docker image
               run: ./mvnw -ntp verify -Pprod -DskipTests jib:dockerBuild
             - name: Install the Playwright browser
@@ -87,7 +89,7 @@ jobs:
             - name: Stop the two registries
               run: docker compose -f src/test/e2e/peers/docker-compose.yml down
             - name: Start Vault
-              run: docker compose -f src/main/docker/vault.yml up --wait
+              run: docker compose -p jhipster-registry-vault-e2e -f src/main/docker/vault.yml up --wait
             - name: Start the registry with Git and Vault as configuration sources
               env:
                   SPRING_CLOUD_CONFIG_SERVER_COMPOSITE_0_TYPE: git
@@ -108,10 +110,10 @@ jobs:
               run: |
                   kill "$(cat target/registry.pid)"
                   timeout 60 bash -c 'while curl -s -o /dev/null http://localhost:8761/management/health; do sleep 1; done'
-                  docker compose -f src/main/docker/vault.yml down
+                  docker compose -p jhipster-registry-vault-e2e -f src/main/docker/vault.yml down
             - name: Start Vault in server mode
               run: |
-                  docker compose -f src/main/docker/vault.yml -f src/test/e2e/backends/vault-server.yml up --wait
+                  docker compose -p jhipster-registry-vault-e2e -f src/main/docker/vault.yml -f src/test/e2e/backends/vault-server.yml up --wait
                   token=$(node src/test/e2e/backends/init-vault-server.mjs)
                   echo "::add-mask::$token"
                   echo "VAULT_ROOT_TOKEN=$token" >> "$GITHUB_ENV"
@@ -172,7 +174,7 @@ jobs:
               run: |
                   tail -n 300 target/registry-*.log || true
                   docker compose -f src/test/e2e/peers/docker-compose.yml logs --tail 300 || true
-                  docker compose -f src/main/docker/vault.yml logs --tail 100 || true
+                  docker compose -p jhipster-registry-vault-e2e -f src/main/docker/vault.yml logs --tail 100 || true
                   docker compose -f src/main/docker/keycloak.yml logs --tail 100 || true
                   docker compose -f src/test/e2e/git-ssh/docker-compose.yml logs --tail 200 || true
                   kubectl --context kind-jhipster-registry-e2e get pods -o wide || true

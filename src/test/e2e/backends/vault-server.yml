@@ -1,5 +1,6 @@
-# Runs the Vault of src/main/docker/vault.yml in server mode, as the README describes, for the end-to-end tests:
-# docker compose -f src/main/docker/vault.yml -f src/test/e2e/backends/vault-server.yml up --wait
+# Runs the Vault of src/main/docker/vault.yml in server mode for the end-to-end tests.
+# Keep the test volumes separate from the regular server even when invoked without -p.
+name: jhipster-registry-vault-e2e
 services:
   vault:
     command: server

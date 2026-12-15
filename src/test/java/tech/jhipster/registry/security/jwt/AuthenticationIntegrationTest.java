@@ -10,6 +10,7 @@ import tech.jhipster.registry.config.SecurityConfiguration;
 import tech.jhipster.registry.config.SecurityJwtConfiguration;
 import tech.jhipster.registry.config.WebConfigurer;
 import tech.jhipster.registry.management.SecurityMetersService;
+import tech.jhipster.registry.web.rest.AccountResource;
 import tech.jhipster.registry.web.rest.AuthenticateController;
 
 @Target(ElementType.TYPE)
@@ -25,6 +26,7 @@ import tech.jhipster.registry.web.rest.AuthenticateController;
         SecurityConfiguration.class,
         SecurityJwtConfiguration.class,
         SecurityMetersService.class,
+        AccountResource.class,
         AuthenticateController.class,
         JwtAuthenticationTestUtils.class,
     }
