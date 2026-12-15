@@ -89,16 +89,22 @@ Registry 7.x mounted `src/main/docker/vault-config/data` at `/vault/file`. The n
 3. Enable the [server mode](#server-mode) settings below, but do not start Vault yet. From the repository root, copy the stopped file backend into the empty volume. The example uses the original directory as a read-only source; adjust it if you upgraded a copy.
 
 ```shell
-docker compose -f src/main/docker/vault.yml run --rm --no-deps --user 0:0 \
-  --entrypoint sh -v "$PWD/src/main/docker/vault-config/data:/old:ro" vault -ec '
-    test -d /old/core || { echo "Vault data not found" >&2; exit 1; }
-    test -z "$(ls -A /vault/file)" || { echo "Vault volume is not empty" >&2; exit 1; }
-    cp -a /old/. /vault/file/
-    chown -R vault:vault /vault/file
-  '
+if docker compose -f src/main/docker/vault.yml config | grep -q 'source: vault-data'; then
+  docker compose -f src/main/docker/vault.yml run --rm --no-deps --user 0:0 \
+    --entrypoint sh -v "$PWD/src/main/docker/vault-config/data:/old:ro" vault -ec '
+      test -d /old/core || { echo "Vault data not found" >&2; exit 1; }
+      test -z "$(ls -A /vault/file)" || { echo "Vault volume is not empty" >&2; exit 1; }
+      cp -a /old/. /vault/file/
+      chown -R vault:vault /vault/file
+    '
+else
+  echo "vault-data is not mounted at /vault/file. Enable the server mode settings in vault.yml first." >&2
+fi
 ```
 
-4. Start the server with `docker compose -f src/main/docker/vault.yml up -d`. Check `docker compose -f src/main/docker/vault.yml exec vault vault status`: `Initialized` should be `true`. Unseal it with the original keys and verify the registry reads its existing configuration. Skip the initialization steps below.
+The first check matters: without the server mode settings, the copy goes into a temporary volume that `--rm` deletes, and the command still succeeds.
+
+4. Start the server with `docker compose -f src/main/docker/vault.yml up -d`. Check `docker compose -f src/main/docker/vault.yml exec vault vault status`: `Storage Type` should be `file`, and `Initialized` and `Sealed` should both be `true`. `Storage Type inmem` with `Sealed false` means Vault started in development mode, which also shows `Initialized true`: stop it and enable the server mode settings. Unseal it with the original keys and verify the registry reads its existing configuration. Skip the initialization steps below.
 5. If Vault reports that it is uninitialized or the configuration is missing, stop it and check the mounts. To roll back, restore the old image and configuration with the untouched backup, not a data directory modified by a newer Vault. Do not use `down -v` on the server project.
 
 #### Retrying an interrupted copy
