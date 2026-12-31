@@ -121,7 +121,7 @@
     "prettier": "3.9.6",
     "prettier-plugin-java": "2.10.3",
     "prettier-plugin-packagejson": "3.0.2",
-    "rimraf": "6.1.4",
+    "rimraf": "6.1.7",
     "swagger-ui-dist": "5.36.0",
     "tinyglobby": "0.2.17",
     "typescript": "6.0.3",
